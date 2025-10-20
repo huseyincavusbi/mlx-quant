@@ -19,9 +19,9 @@ jobs:
         uname -a
         echo ""
         echo "CPU Information:"
-        nproc
+        sysctl -n hw.ncpu
         echo "CPU Details:"
-        lscpu | head -10
+        sysctl -a | grep machdep.cpu | head -10
     
     - name: Set up Python
       uses: actions/setup-python@v4
