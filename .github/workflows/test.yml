@@ -13,6 +13,16 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
+    - name: Display system information
+      run: |
+        echo "OS Information:"
+        uname -a
+        echo ""
+        echo "CPU Information:"
+        nproc
+        echo "CPU Details:"
+        lscpu | head -10
+    
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
@@ -26,6 +36,9 @@ jobs:
     - name: Set up Hugging Face token
       run: echo "HF_TOKEN=${{ secrets.HF_TOKEN }}" > .env
     
+    - name: Check RAM usage before quantization
+      run: vm_stat && top -l 1 | head -n 10
+
     - name: Run quantization script with gemma-3-270m
       env:
         HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -35,6 +48,9 @@ jobs:
         sed -i.bak 's|MODEL_ID = ".*"|MODEL_ID = os.environ.get("MODEL_ID", "<your-hf-model-id>")|' mlx-quant.py
         sed -i.bak 's|QUANTIZED_REPO = ".*"|QUANTIZED_REPO = os.environ.get("QUANTIZED_REPO", "<your-username>/<your-quantized-repo>")|' mlx-quant.py
         python mlx-quant.py
+
+    - name: Check RAM usage after quantization
+      run: vm_stat && top -l 1 | head -n 10
     
     - name: Validate script syntax
       run: python -m py_compile mlx-quant.py
